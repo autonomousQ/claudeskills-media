@@ -180,6 +180,14 @@
     ]));
   }
 
+  let STYLE_GIFS = [];
+  function styleGifCard(g) {
+    return el('article', {class: 'card style-card'}, [
+      el('div', {class: 'media'}, el('img', {src: `video-styles/gifs/${g.id}.gif`, alt: g.title, loading: 'lazy', width: 270, height: 480})),
+      el('div', {class: 'card-body'}, [el('h2', {text: g.title}), el('div', {class: 'cid', text: `video-styles/gifs/${g.id}.gif`})]),
+    ]);
+  }
+
   function render() {
     renderNav();
     const grid = $('#grid');
@@ -189,7 +197,9 @@
     let list;
     if (state.cat === 'styles') {
       list = ed().styles.filter((s) => !state.q || [s.id, s.title, s.desc].some((v) => (v || '').toLowerCase().includes(state.q.toLowerCase())));
-      grid.className = 'grid styles'; grid.replaceChildren(...list.map(styleCard));
+      grid.className = 'grid styles';
+      const gl = STYLE_GIFS.filter((g) => !state.q || [g.id, g.title].some((v) => v.toLowerCase().includes(state.q.toLowerCase())));
+      grid.replaceChildren(...gl.map(styleGifCard), ...list.map(styleCard));
     } else {
       if (state.cat === 'animated-text') {
         const groups = ed().groups;
@@ -246,6 +256,6 @@
     applyI18n(); renderTags(); render();
   }
 
-  fetch('site/data.json').then((r) => r.json()).then((d) => { DATA = d; init(); })
+  fetch('video-styles/gifs.json').then((r) => r.json()).catch(() => []).then((g) => { STYLE_GIFS = g; return fetch('site/data.json'); }).then((r) => r.json()).then((d) => { DATA = d; init(); })
     .catch(() => { $('#grid').textContent = 'Could not load site/data.json.'; });
 })();

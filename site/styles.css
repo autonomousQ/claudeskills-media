@@ -101,7 +101,7 @@ h1 { font-size: clamp(30px, 4.2vw, 50px); line-height: 1.05; letter-spacing: -.0
 .recipe:hover { color: var(--accent); }
 
 /* style cards (text only) */
-.grid.styles { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+.grid.styles { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
 .card.style-card .card-body { padding: 18px; }
 .card.style-card p { -webkit-line-clamp: 6; }
 
