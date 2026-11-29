@@ -108,7 +108,7 @@
     nav.append(item('all', t().all, els.length));
     for (const c of ed().categories) nav.append(item(c.id, c.label, c.count));
     nav.append(el('div', {class: 'cat-sep'}));
-    nav.append(item('styles', t().styles, ed().styles.length));
+    nav.append(item('styles', t().styles, ed().styles.length + STYLE_GIFS.length));
   }
 
   function matches(e) {
@@ -171,16 +171,17 @@
   }
 
   function styleCard(s) {
-    return el('article', {class: 'card style-card'}, el('div', {class: 'card-body'}, [
+    const pv = STYLE_PREV[s.id];
+    return el('article', {class: 'card style-card'}, [pv ? el('div', {class: 'media'}, el('img', {src: `video-styles/gifs/${pv}.gif`, alt: s.title, loading: 'lazy', width: 270, height: 480})) : null, el('div', {class: 'card-body'}, [
       el('h2', {text: s.title}), el('div', {class: 'cid', text: `styles/${s.id}.md`}), el('p', {text: s.desc}),
       el('div', {class: 'card-actions'}, [
         el('button', {class: 'act', onclick: () => copy(`${s.id}: ${s.md}`, `${t().copied}: ${s.id}`)}, el('span', {class: 'lbl', text: t().copy})),
         el('a', {class: 'recipe', href: s.md, target: '_blank', rel: 'noopener', text: t().recipe}),
       ]),
-    ]));
+    ])]);
   }
 
-  let STYLE_GIFS = [];
+  let STYLE_GIFS = [], STYLE_PREV = {};
   function styleGifCard(g) {
     return el('article', {class: 'card style-card'}, [
       el('div', {class: 'media'}, el('img', {src: `video-styles/gifs/${g.id}.gif`, alt: g.title, loading: 'lazy', width: 270, height: 480})),
@@ -235,7 +236,7 @@
   function init() {
     $('#statElements').textContent = ed().elements.length;
     $('#stat3d').textContent = ed().elements.filter((e) => e.gpu).length;
-    $('#statStyles').textContent = ed().styles.length;
+    $('#statStyles').textContent = ed().styles.length + STYLE_GIFS.length;
     const s = $('#search'); s.value = state.q;
     let tm; s.addEventListener('input', () => { clearTimeout(tm); tm = setTimeout(() => { state.q = s.value.trim(); render(); }, 120); });
     document.addEventListener('keydown', (ev) => {
@@ -256,6 +257,6 @@
     applyI18n(); renderTags(); render();
   }
 
-  fetch('video-styles/gifs.json').then((r) => r.json()).catch(() => []).then((g) => { STYLE_GIFS = g; return fetch('site/data.json'); }).then((r) => r.json()).then((d) => { DATA = d; init(); })
+  fetch('video-styles/gifs.json').then((r) => r.json()).catch(() => []).then((g) => { STYLE_GIFS = g; return fetch('video-styles/style-previews.json').then((r) => r.json()).catch(() => ({})).then((m) => { STYLE_PREV = m; return fetch('site/data.json'); }); }).then((r) => r.json()).then((d) => { DATA = d; init(); })
     .catch(() => { $('#grid').textContent = 'Could not load site/data.json.'; });
 })();
