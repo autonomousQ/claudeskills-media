@@ -26,6 +26,9 @@ jobs:
           cp -r index.html .nojekyll site _site/
           mkdir -p _site/motion-graphics
           cp -r motion-graphics/en motion-graphics/zh _site/motion-graphics/
+          mkdir -p _site/video-styles
+          cp -r video-styles/gifs video-styles/gifs.json _site/video-styles/
+          sed -i "s/@@BUILD@@/$(date -u '+%Y-%m-%d %H:%M UTC') · ${GITHUB_SHA::7}/; s/@@SHA@@/${GITHUB_SHA::7}/g" _site/index.html
           du -sh _site
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
